@@ -1,6 +1,8 @@
 name: Generate SVG
 
 on:
+  schedule:
+    - cron: 0 1 * * *
   push:
     branches:
       - main
@@ -19,9 +21,13 @@ jobs:
 
       - name: Commit SVG file
         run: |
+          git add generated.svg  # Replace this with your SVG file name
+          if git diff --cached --quiet -- posts.json; then
+            echo "Streak unchanged. Day missed."
+            exit 0
+          fi
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git add generated.svg  # Replace this with your SVG file name
           git commit -m "Auto-generated SVG file"
           git push
         env:
